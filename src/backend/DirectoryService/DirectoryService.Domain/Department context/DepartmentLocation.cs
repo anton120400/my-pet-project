@@ -13,7 +13,7 @@ public sealed class DepartmentLocation
         LocationId = locationId;
     }
 
-    internal static DepartmentLocation Create(Department department, Location location)
+    public static DepartmentLocation Create(Department department, Location location)
     {
         ArgumentNullException.ThrowIfNull(department);
         ArgumentNullException.ThrowIfNull(location);

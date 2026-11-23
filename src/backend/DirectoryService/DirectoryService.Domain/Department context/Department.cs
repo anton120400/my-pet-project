@@ -32,7 +32,7 @@ namespace DirectoryService.Domain.Department_context
             CreatedAt = now;
             UpdatedAt = now;
         }
-        internal static Department Create(Guid id, string name, string identifier, Department? parent)
+        public static Department Create(Guid id, string name, string identifier, Department? parent)
         {
             if (id == Guid.Empty)
             {
@@ -47,7 +47,7 @@ namespace DirectoryService.Domain.Department_context
             return new Department(id, validName, validIdentifier, parent);
         }
 
-        internal void Update(DepartmentName name, DepartmentIdentifier identifier)
+        public void Update(DepartmentName name, DepartmentIdentifier identifier)
         {
             EnsureActive();
             Name = name;

@@ -42,7 +42,7 @@ namespace DirectoryService.Domain.Location_context
 
         }
 
-        internal void Update(LocationName name, LocationAddress address, LocationTimeZone timeZone)
+        public void Update(LocationName name, LocationAddress address, LocationTimeZone timeZone)
         {
             EnsureActive();
             Name = name;
