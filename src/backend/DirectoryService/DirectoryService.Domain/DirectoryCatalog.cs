@@ -118,13 +118,45 @@ public sealed class DirectoryCatalog
         position.EnsureActive();
 
         // Имена должностей уникальны во всём справочнике; здесь запрещаем повтор той же связи.
-        if (_departmentPositions.Any(link => link.DepartmentId == departmentId && link.PositionId == positionId))
+        var links = _departmentPositions.Where(link => link.DepartmentId == departmentId).ToList();
+        if (links.Any(link => link.PositionId == positionId))
             throw new InvalidOperationException("Должность уже связана с этим подразделением.");
 
-        var link = DepartmentPosition.Create(department, position);
+        var link = DepartmentPosition.Create(department, position, links.Count + 1);
         _departmentPositions.Add(link);
         department.MarkChanged();
         return link;
+    }
+
+    public void MovePosition(Guid departmentId, Guid positionId, int rank)
+    {
+        var department = Find(_departments, departmentId);
+        department.EnsureActive();
+        Find(_positions, positionId).EnsureActive();
+
+        var links = _departmentPositions.Where(link => link.DepartmentId == departmentId).ToList();
+        var selected = links.SingleOrDefault(link => link.PositionId == positionId)
+            ?? throw new InvalidOperationException("Должность не связана с этим подразделением.");
+
+        if (rank < 1 || rank > links.Count)
+            throw new ArgumentOutOfRangeException(nameof(rank), "Ранг должен быть в пределах списка должностей.");
+
+        int oldRank = selected.Rank;
+        if (oldRank == rank)
+            return;
+
+        // Сдвигаем только должности между старым и новым местом.
+        int first = Math.Min(oldRank, rank);
+        int last = Math.Max(oldRank, rank);
+        int shift = rank < oldRank ? 1 : -1;
+        foreach (var link in links)
+        {
+            if (link != selected && link.Rank >= first && link.Rank <= last)
+                link.SetRank(link.Rank + shift);
+        }
+
+        selected.SetRank(rank);
+        department.MarkChanged();
     }
 
     public void AttachDepartment(Guid departmentId, Guid parentId)
