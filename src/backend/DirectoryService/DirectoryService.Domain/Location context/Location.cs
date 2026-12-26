@@ -11,9 +11,15 @@ namespace DirectoryService.Domain.Location_context
         public LocationName Name { get; private set; }
         public LocationAddress Address { get; private set; }
         public LocationTimeZone TimeZone { get; private set; }
-        public bool IsActive { get; private set; } = true;
+        public DateTime? DeletedAt { get; private set; }
+        public bool IsActive => DeletedAt is null;
         public DateTime CreatedAt { get; }
-        public DateTime UpdatedAt { get; private set; }
+        private DateTime? _updatedAt;
+        public DateTime UpdatedAt
+        {
+            get => _updatedAt ?? CreatedAt;
+            private set => _updatedAt = value;
+        }
         
         private Location(Guid id, LocationName name, LocationAddress address, LocationTimeZone timeZone)
         {
@@ -23,7 +29,6 @@ namespace DirectoryService.Domain.Location_context
             TimeZone = timeZone;
             DateTime now = DateTime.UtcNow;
             CreatedAt = now;
-            UpdatedAt = now;
 
         }
         public static Location Create(Guid id, string name, string address, string timeZone)
@@ -54,8 +59,8 @@ namespace DirectoryService.Domain.Location_context
         public void Archive()
         {
             EnsureActive();
-            IsActive = false;
-            UpdatedAt = DateTime.UtcNow;
+            DeletedAt = DateTime.UtcNow;
+            UpdatedAt = DeletedAt.Value;
         }
 
         internal void EnsureActive()

@@ -16,6 +16,23 @@ public sealed record DepartmentPath
         return new DepartmentPath(identifier.Value, 0);
     }
 
+    public static DepartmentPath Parse(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var segments = value.Split('.');
+        if (segments.Length - 1 > short.MaxValue)
+            throw new ArgumentException("Достигнута максимальная глубина подразделений.", nameof(value));
+
+        var identifiers = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var segment in segments)
+        {
+            if (DepartmentIdentifier.Create(segment).Value != segment || !identifiers.Add(segment))
+                throw new ArgumentException("Путь содержит недопустимый или повторный сегмент.", nameof(value));
+        }
+
+        return new DepartmentPath(value, (short)(segments.Length - 1));
+    }
+
     public DepartmentPath Append(DepartmentIdentifier identifier)
     {
         string segment = identifier.Value;

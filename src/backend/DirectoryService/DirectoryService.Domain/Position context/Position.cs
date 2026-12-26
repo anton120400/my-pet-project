@@ -10,19 +10,23 @@ namespace DirectoryService.Domain.Position_context
         public Guid Id { get; }
         public PositionName Name { get; private set; }
         public PositionDescription Description { get; }
-        public bool IsActive { get; private set; }
+        public DateTime? DeletedAt { get; private set; }
+        public bool IsActive => DeletedAt is null;
         public DateTime CreatedAt { get; }
-        public DateTime UpdatedAt { get; private set; }
+        private DateTime? _updatedAt;
+        public DateTime UpdatedAt
+        {
+            get => _updatedAt ?? CreatedAt;
+            private set => _updatedAt = value;
+        }
         private Position(Guid id, PositionName name, PositionDescription description)
         {
             Id = id;
             Name = name;
             Description = description;
-            IsActive = true;
             DateTime now = DateTime.UtcNow;
             
             CreatedAt = now;
-            UpdatedAt = now;
         }
         internal static Position Create(Guid id, string name, string description)
         {
@@ -49,8 +53,8 @@ namespace DirectoryService.Domain.Position_context
         public void Archive()
         {
             EnsureActive();
-            IsActive = false;
-            UpdatedAt = DateTime.UtcNow;
+            DeletedAt = DateTime.UtcNow;
+            UpdatedAt = DeletedAt.Value;
         }
 
         internal void EnsureActive()
